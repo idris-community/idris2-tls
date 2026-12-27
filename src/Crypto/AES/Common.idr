@@ -103,7 +103,7 @@ rcons : Stream Bits8
 rcons = go 1
   where
   go : Bits8 -> Stream Bits8
-  go x = x :: go ((if x < 0x80 then id else xor (0x1B)) $ 2 * x)
+  go x = x :: go ((if x < 0x80 then id else xor {a = Bits8} 0x1B) $ 2 * x)
 
 export
 expand_key' : {n_k, n_b : _} -> {auto 0 ok : NonZero n_b} -> Fin n_k -> (rcs : Stream Bits8) -> (prev_block : Vect n_k (Vect n_b Bits8)) -> Stream (Vect n_b Bits8)
