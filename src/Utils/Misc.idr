@@ -52,7 +52,7 @@ s_and False False = False
 s_and False True = False
 
 public export
-mmod : Integer -> (m : Nat) -> {auto 0 ok : NonZero m} -> Nat
+mmod : Integer -> (m : Nat) -> {auto 0 ok : IsSucc m} -> Nat
 mmod n m =
   let m' = natToInteger m
   in integerToNat ((m' + n `mod` m') `mod` m')
@@ -286,7 +286,7 @@ splitLastAt1 n v = do
   pure (a', b')
 
 public export
-modFinNZ : Nat -> (b : Nat) -> NonZero b -> Fin b
+modFinNZ : Nat -> (b : Nat) -> IsSucc b -> Fin b
 modFinNZ a b prf = let x = boundModNatNZ a b prf in natToFinLTE (modNatNZ a b prf) x
 
 public export
@@ -301,7 +301,7 @@ pad_zero : Nat -> List Bits8 -> List Bits8
 pad_zero Z a = a
 pad_zero (S n) a =
   let l = length a
-      l = minus ((S n) * (divCeilNZ l (S n) SIsNonZero)) l
+      l = minus ((S n) * (divCeilNZ l (S n) ItIsSucc)) l
   in a <+> replicate l 0
 
 public export
