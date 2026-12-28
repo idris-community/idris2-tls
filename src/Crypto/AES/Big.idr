@@ -70,7 +70,7 @@ lookup_sbox s0 s1 s2 s3 =
 sbox_ext : Fin 32 -> Bits32 -> Bits32
 sbox_ext i = rotr i . lookup_ssm0
 
-expand_key_stream : {n_k : _} -> {auto 0 ok : NonZero n_k} -> Vect n_k (Vect 4 Bits8) -> Stream Bits32
+expand_key_stream : {n_k : _} -> {auto 0 ok : IsSucc n_k} -> Vect n_k (Vect 4 Bits8) -> Stream Bits32
 expand_key_stream key = map from_be $ prepend (toList key) $ expand_key key
 
 encrypt_block' : Nat -> Stream Bits32 -> Vect 4 Bits32 -> Vect 16 Bits8

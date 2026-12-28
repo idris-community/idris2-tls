@@ -19,25 +19,25 @@ fix_fin : (m : Nat) -> (n : Nat) -> (S m) = n -> S (S (S (S (S (S (S (S (mult m 
 fix_fin m n prf = rewrite sym prf in Refl
 
 export
-to_le : (FiniteBits a, Cast a Bits8) => {n : _} -> {auto 0 no0 : NonZero n} -> {auto 0 prf : n * 8 = (bitSize {a})} -> a -> Vect n Bits8
+to_le : (FiniteBits a, Cast a Bits8) => {n : _} -> {auto 0 no0 : IsSucc n} -> {auto 0 prf : n * 8 = (bitSize {a})} -> a -> Vect n Bits8
 to_le x = let (S m) = n; nmeq = Refl in map (go nmeq x) Fin.range
   where
     go : {m : Nat} -> ((S m) = n) -> a -> Fin (S m) -> Bits8
     go nmeq b i = cast $ shiftR b (bitsToIndex $ coerce prf $ coerce (fix_fin m n nmeq) $ weakenN' 7 $ i * 8)
 
 export
-to_be : (FiniteBits a, Cast a Bits8) => {n : _} -> {auto 0 no0 : NonZero n} -> {auto 0 prf : n * 8 = (bitSize {a})} -> a -> Vect n Bits8
+to_be : (FiniteBits a, Cast a Bits8) => {n : _} -> {auto 0 no0 : IsSucc n} -> {auto 0 prf : n * 8 = (bitSize {a})} -> a -> Vect n Bits8
 to_be = reverse . to_le
 
 export
-from_le : (FiniteBits a, Cast Bits8 a) => {n : _} -> {auto 0 no0 : NonZero n} -> {auto 0 prf : n * 8 = (bitSize {a})} -> Vect n Bits8 -> a
+from_le : (FiniteBits a, Cast Bits8 a) => {n : _} -> {auto 0 no0 : IsSucc n} -> {auto 0 prf : n * 8 = (bitSize {a})} -> Vect n Bits8 -> a
 from_le p = let (S m) = n; nmeq = Refl in foldl (.|.) zeroBits $ zipWith (go nmeq) p Fin.range
   where
     go : {m : Nat} -> ((S m) = n) -> Bits8 -> Fin (S m) -> a
     go nmeq b i = shiftL (cast b) (bitsToIndex $ coerce prf $ coerce (fix_fin m n nmeq) $ weakenN' 7 $ i * 8)
 
 export
-from_be : (FiniteBits a, Cast Bits8 a) => {n : _} -> {auto 0 no0 : NonZero n} -> {auto 0 prf :  n * 8 = (bitSize {a})} -> Vect n Bits8 -> a
+from_be : (FiniteBits a, Cast Bits8 a) => {n : _} -> {auto 0 no0 : IsSucc n} -> {auto 0 prf :  n * 8 = (bitSize {a})} -> Vect n Bits8 -> a
 from_be = from_le . reverse
 
 export

@@ -131,7 +131,7 @@ mix_columns xs = matmul (\a, b => foldl xor 0 $ zipWith gmod a b) xs mix_columns
 inv_mix_columns : Vect n (Vect 4 Bits8) -> Vect n (Vect 4 Bits8)
 inv_mix_columns xs = matmul (\a, b => foldl xor 0 $ zipWith inv_gmod a b) xs inv_mix_columns_mat
 
-mk_round_keys : {n_k, n_b : _} -> {auto 0 ok : NonZero n_b} -> {auto 0 ok2 : NonZero n_k} -> (n_main_rounds : Nat) -> (key : Vect n_k (Vect n_b Bits8)) -> (Vect 4 (Vect n_b Bits8), Vect n_main_rounds (Vect 4 (Vect n_b Bits8)), Vect 4 (Vect n_b Bits8))
+mk_round_keys : {n_k, n_b : _} -> {auto 0 ok : IsSucc n_b} -> {auto 0 ok2 : IsSucc n_k} -> (n_main_rounds : Nat) -> (key : Vect n_k (Vect n_b Bits8)) -> (Vect 4 (Vect n_b Bits8), Vect n_main_rounds (Vect 4 (Vect n_b Bits8)), Vect 4 (Vect n_b Bits8))
 mk_round_keys n_main_rounds k =
   let
     (rk_init :: rks) = Stream.take (S (S n_main_rounds)) $ chunk _ $ prepend (toList k) $ expand_key k
@@ -152,7 +152,7 @@ inv_shift_rows' n (x :: xs) = inv_rot_word n x :: inv_shift_rows' (S n) xs
 inv_shift_rows : {n, m : Nat} -> Vect (S n) (Vect m Bits8) -> Vect (S n) (Vect m Bits8)
 inv_shift_rows = transpose . inv_shift_rows' Z . transpose
 
-encrypt_block' : {n_k : _} -> {auto 0 ok : NonZero n_k} -> (n_main_rounds : Nat) -> (key : Vect n_k (Vect 4 Bits8)) -> (state : Vect 4 (Vect 4 Bits8)) -> Vect 4 (Vect 4 Bits8)
+encrypt_block' : {n_k : _} -> {auto 0 ok : IsSucc n_k} -> (n_main_rounds : Nat) -> (key : Vect n_k (Vect 4 Bits8)) -> (state : Vect 4 (Vect 4 Bits8)) -> Vect 4 (Vect 4 Bits8)
 encrypt_block' n_main_rounds k x =
   let
     (init_rk, main_rks, final_rk) = mk_round_keys n_main_rounds k
@@ -169,7 +169,7 @@ export
 encrypt_block : (mode : Mode) -> (key : Vect ((get_n_k mode) * 4) Bits8) -> (state : Vect 16 Bits8) -> Vect 16 Bits8
 encrypt_block mode k s = concat $ encrypt_block' {ok = n_k_never_Z mode} (get_main_rounds mode) (group _ _ k) (group _ _ s)
 
-decrypt_block' : {n_k : _} -> {auto 0 ok : NonZero n_k} -> (n_main_rounds : Nat) -> (key : Vect n_k (Vect 4 Bits8)) -> (state : Vect 4 (Vect 4 Bits8)) -> Vect 4 (Vect 4 Bits8)
+decrypt_block' : {n_k : _} -> {auto 0 ok : IsSucc n_k} -> (n_main_rounds : Nat) -> (key : Vect n_k (Vect 4 Bits8)) -> (state : Vect 4 (Vect 4 Bits8)) -> Vect 4 (Vect 4 Bits8)
 decrypt_block' n_main_rounds k x =
   let
     (init_rk, main_rks, final_rk) = mk_round_keys n_main_rounds k
